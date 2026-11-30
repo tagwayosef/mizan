@@ -1,0 +1,4 @@
+{"name":"mizan","version":"1.0.0","description":"ميزان | MIZAN","main":"main.js","author":"MIZAN","license":"UNLICENSED",
+"scripts":{"start":"electron .","dist":"electron-builder --win nsis portable"},
+"devDependencies":{"electron":"^33.0.0","electron-builder":"^25.0.0"},
+"build":{"appId":"com.mizan.app","productName":"MIZAN","files":["main.js","app/**"],"directories":{"buildResources":"build"},"win":{"icon":"build/icon.ico","target":["nsis","portable"]},"nsis":{"oneClick":false,"allowToChangeInstallationDirectory":true}}}

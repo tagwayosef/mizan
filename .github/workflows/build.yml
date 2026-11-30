@@ -1,0 +1,51 @@
+name: build-mizan
+on:
+  push: {branches: [main]}
+  workflow_dispatch:
+permissions: {contents: read, pages: write, id-token: write}
+jobs:
+  pages:
+    runs-on: ubuntu-latest
+    environment: {name: github-pages, url: '${{ steps.d.outputs.page_url }}'}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with: {path: web}
+      - id: d
+        uses: actions/deploy-pages@v4
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 20}
+      - run: |
+          mkdir electron/app
+          copy web/index.html electron/app/index.html
+        shell: cmd
+      - run: npm install
+        working-directory: electron
+      - run: npx electron-builder --win nsis portable --publish never
+        working-directory: electron
+      - uses: actions/upload-artifact@v4
+        with: {name: MIZAN-windows, path: 'electron/dist/*.exe'}
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 20}
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: 17}
+      - working-directory: android
+        run: |
+          mkdir www && cp ../web/index.html www/index.html
+          npm install
+          npx cap add android
+          rm -rf android/app/src/main/res/drawable-v24 android/app/src/main/res/drawable/ic_launcher_background.xml
+          cp -r icon-res/* android/app/src/main/res/
+          npx cap sync android
+          cd android && ./gradlew assembleDebug
+      - uses: actions/upload-artifact@v4
+        with: {name: MIZAN-android-apk, path: android/android/app/build/outputs/apk/debug/*.apk}
